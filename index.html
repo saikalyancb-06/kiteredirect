@@ -1,0 +1,44 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="referrer" content="no-referrer">
+<title>Kite login code</title>
+<style>
+  body { font-family: system-ui, sans-serif; max-width: 640px; margin: 40px auto; padding: 0 16px; color: #222; }
+  .code { font-family: Consolas, monospace; font-size: 20px; padding: 12px; border: 1px solid #ccc; border-radius: 6px;
+          background: #f6f6f6; word-break: break-all; }
+  button { margin-top: 12px; font-size: 18px; padding: 10px 20px; border-radius: 6px; border: 0; background: #387ed1; color: #fff; cursor: pointer; }
+  .ok { color: #1a7f37; } .bad { color: #b42318; } .note { color: #555; font-size: 14px; margin-top: 24px; }
+</style>
+</head>
+<body>
+<h1>Kite login code</h1>
+<div id="out">Reading the code...</div>
+<p class="note">This page only shows the code on your own screen. It doesn't send it anywhere.
+The code works once and expires within a few minutes, so paste it straight away.</p>
+<script>
+  // Reads request_token from this page's address. Nothing is stored or sent.
+  var p = new URLSearchParams(window.location.search);
+  var token = p.get("request_token");
+  var out = document.getElementById("out");
+  if (token && p.get("status") !== "failed") {
+    out.innerHTML = '<p class="ok">Login worked. Copy this code and paste it into the black window:</p>' +
+      '<div class="code" id="t"></div><button id="b">Copy code</button> <span id="m"></span>';
+    document.getElementById("t").textContent = token;
+    document.getElementById("b").onclick = function () {
+      navigator.clipboard.writeText(token).then(function () {
+        document.getElementById("m").textContent = "Copied";
+      }, function () {
+        var r = document.createRange(); r.selectNodeContents(document.getElementById("t"));
+        var s = window.getSelection(); s.removeAllRanges(); s.addRange(r);
+        document.getElementById("m").textContent = "Press Ctrl+C to copy";
+      });
+    };
+  } else {
+    out.innerHTML = '<p class="bad">No login code here. Please start the login again from the black window.</p>';
+  }
+</script>
+</body>
+</html>
